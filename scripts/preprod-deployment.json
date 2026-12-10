@@ -1,0 +1,37 @@
+{
+  "network": "preprod",
+  "networkId": 0,
+  "mode": "dry-run",
+  "provider": "Koios (https://preprod.koios.rest/api/v1)",
+  "generatedAt": "2026-12-10T15:58:30.206Z",
+  "settings": {
+    "policyId": "9976ddfc9f915ff74dd402edb898cb2e8bf92365740a7e98dc609cdd",
+    "tokenName": "73657474696e6773",
+    "address": "addr_test1wzvhdh0un7g4la6d6spwmwycevhgh7frv46q5l5cm3sfehgyhsxna",
+    "deployment": {
+      "seedUtxo": {
+        "txHash": "4d5257415641554c5450524550524f4453454544303030303030303030303031",
+        "outputIndex": 0
+      },
+      "authKeyHash": "5257415641554c54415554484b455930303030303030303030303030",
+      "applyDelay": 0
+    }
+  },
+  "validators": {
+    "rwa_milestone_vault": {
+      "title": "rwa_milestone_vault.rwa_milestone_vault.spend",
+      "baseScriptHash": "a247ad4336615fa062d4891ab2c8eddb08962041ae08ae2190ba7f09",
+      "parameterisedScriptHash": "51c505bad33d5967ba6711bc92776dc21ca868994ea9b4207f6c99a3",
+      "scriptAddress": "addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99"
+    },
+    "vault_share_policy": {
+      "title": "vault_share_policy.vault_share_policy.mint",
+      "baseScriptHash": "2f34b009092913dc2467ea1d67c72be9f4bc72e280775e968ac8d8c5",
+      "referenceSeedUtxo": {
+        "txHash": "4d5257415641554c545348415245534545443030303030303030303030303031",
+        "outputIndex": 0
+      },
+      "policyId": "12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f"
+    }
+  }
+}

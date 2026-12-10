@@ -125,6 +125,20 @@ async function main() {
       fail("../blueprint/plutus.json has no validators.");
     }
     pass(`Blueprint loaded: ${validators.length} validator(s) ready to deploy against the devnet.`);
+
+    for (const requiredSuffix of ["rwa_milestone_vault.spend", "vault_share_policy.mint"]) {
+      const match = validators.find(
+        (v) =>
+          typeof v?.title === "string" &&
+          (v.title === requiredSuffix || v.title.endsWith(`.${requiredSuffix}`)) &&
+          typeof v?.compiledCode === "string" &&
+          v.compiledCode.length > 0,
+      );
+      if (!match) {
+        fail(`Required RWA validator "${requiredSuffix}" missing or empty in ../blueprint/plutus.json.`);
+      }
+      pass(`RWA validator verified in blueprint: ${match.title} (hash=${match.hash ?? "n/a"}).`);
+    }
   } else {
     skip("No ../blueprint/plutus.json yet — build the on-chain component to deploy against the devnet.");
   }
