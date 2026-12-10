@@ -6,6 +6,11 @@ const KOIOS_PREPROD_BASE = "https://preprod.koios.rest/api/v1";
 
 export const PROVIDER_STORAGE_KEY = "cardano_rwa_vault_provider_config_v1";
 
+export const DEFAULT_PREPROD_VAULT_SCRIPT_ADDRESS =
+  "addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99";
+export const DEFAULT_PREPROD_SHARE_POLICY_ID =
+  "12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f";
+
 export function getEnvDefaultProviderConfig(): ProviderConfig {
   const rawProvider = (process.env.NEXT_PUBLIC_PROVIDER ?? "koios").toLowerCase();
   const provider = rawProvider === "blockfrost" ? "blockfrost" : "koios";
@@ -15,8 +20,10 @@ export function getEnvDefaultProviderConfig(): ProviderConfig {
     blockfrostKey: process.env.NEXT_PUBLIC_BLOCKFROST_KEY ?? "",
     koiosToken: process.env.NEXT_PUBLIC_KOIOS_TOKEN ?? "",
     network: "preprod",
-    vaultScriptAddress: process.env.NEXT_PUBLIC_VAULT_SCRIPT_ADDRESS ?? "",
-    sharePolicyId: process.env.NEXT_PUBLIC_SHARE_POLICY_ID ?? "",
+    vaultScriptAddress:
+      process.env.NEXT_PUBLIC_VAULT_SCRIPT_ADDRESS || DEFAULT_PREPROD_VAULT_SCRIPT_ADDRESS,
+    sharePolicyId:
+      process.env.NEXT_PUBLIC_SHARE_POLICY_ID || DEFAULT_PREPROD_SHARE_POLICY_ID,
   };
 }
 

@@ -10,9 +10,9 @@ const DAY_MS = 86_400_000n;
 export function buildReferenceVaults(scriptAddress: string, sharePolicyId: string): VaultRecord[] {
   const now = BigInt(Date.now());
   const fallbackScript =
-    scriptAddress || "addr_test1wq0rwa7vault9preprod8milestone6script4placeholder0000000";
+    scriptAddress || "addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99";
   const fallbackPolicy =
-    sharePolicyId || "c4a8f19d7e2b6053a1d4f8c9b0e27461d5a3829f1c7e4b602a9d3e51";
+    sharePolicyId || "12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f";
 
   const treasuryVkh = "9a3f7c218d4b605e1a2c8f4d9e7b3105a6c2d8e4f1b7a903c5d2e4f6";
 
