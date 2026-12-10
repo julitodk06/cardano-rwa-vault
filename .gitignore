@@ -24,7 +24,7 @@ off-chain/.env
 .DS_Store
 Thumbs.db
 
-devnet/.yaci-devnet.log
+.yaci-devnet.log
 *.tsbuildinfo
 on-chain/plutus.json
 blueprint/plutus.json
