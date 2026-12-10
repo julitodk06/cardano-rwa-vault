@@ -47,7 +47,7 @@ cardano-rwa-vault/
 
 ## Verificación (`just build` y `just test`)
 
-Requisitos: `just`, `aiken`, `node` (>= 20), `npm` y Docker (para Yaci DevKit en Windows) o binario nativo de Yaci DevKit en Linux/macOS.
+Requisitos: `just`, `aiken`, `node` (>= 22), `npm` y Docker (para Yaci DevKit en Windows) o binario nativo de Yaci DevKit en Linux/macOS.
 
 ```bash
 just build
@@ -69,7 +69,7 @@ Ejecuta en secuencia:
 
 ## Preprod Deployment
 
-Los artefactos determinísticos para **Cardano Preprod** (`networkId = 0`) se generan y persisten en [`scripts/preprod-deployment.json`](scripts/preprod-deployment.json) ejecutando `npx tsx scripts/deploy-preprod.ts` (admite `BLOCKFROST_PROJECT_ID` o `KOIOS_URL`, más `MNEMONIC` para publicación on-chain o modo `--dry-run` determinístico).
+Los artefactos determinísticos para **Cardano Preprod** (`networkId = 0`) se generan y persisten en [`scripts/preprod-deployment.json`](scripts/preprod-deployment.json) ejecutando `cd off-chain && npx tsx ../scripts/deploy-preprod.ts --dry-run` (admite `BLOCKFROST_PROJECT_ID` o `KOIOS_URL`, más `MNEMONIC` para publicación on-chain sin `--dry-run`).
 
 | Componente | Script Hash (Base) | Script Hash (Parametrizado) / Policy ID | Script Address (Preprod) |
 | :--- | :--- | :--- | :--- |
