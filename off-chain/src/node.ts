@@ -4,10 +4,21 @@ import { config as loadDotenv } from "dotenv";
 import {
   BlockfrostProvider,
   customNetwork,
+  KoiosProvider,
   MeshWallet,
   type NetworkInput,
+  resolveScriptHash,
+  serializePlutusScript,
   YaciProvider,
 } from "@meshsdk/core";
+
+export {
+  BlockfrostProvider,
+  KoiosProvider,
+  MeshWallet,
+  resolveScriptHash,
+  serializePlutusScript,
+};
 
 import { GiftCardContract } from "./contract.js";
 import { chainTime, ProtocolSettings, type SettingsDeployment } from "./settings.js";
