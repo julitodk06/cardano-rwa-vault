@@ -15,9 +15,9 @@ Protocolo de custodia programable por hitos y fraccionamiento de activos reales 
 
 1. **`rwa_milestone_vault.rwa_milestone_vault.spend`**
    - Parametrizado por `(settings_policy: PolicyId, settings_token_name: AssetName)`.
-   - `ReleaseMilestone { milestone_index }`: valida que el protocolo no esté pausado (`!settings.pause_protocol` vía `contracts_library/settings/utils`), verifica la firma de `creator` (`contracts_library/authorization`), exige orden secuencial 1-based (`milestone_index == milestones_completed + 1`), previene doble satisfacción limitando a un único input del script por transacción, liquida el tramo neto (`tranche - fee`) a `beneficiary` y la comisión (`fee = tranche * fee_bps / 10_000`) a `treasury`, y garantiza la continuidad exacta del `VaultDatum` y saldo remanente hasta el último hito.
-   - `RefundExpired`: permite al `creator` recuperar el saldo no liberado cuando el rango de validez supera `deadline`.
-   - `CancelByMutualConsent`: restituye el saldo restante al `creator` con firmas conjuntas de `creator` y `beneficiary`.
+   - `ReleaseMilestone { milestone_index }`: valida que el protocolo no esté pausado (`!settings.pause_protocol` vía `contracts_library/settings/utils`), verifica la firma de `creator` (`contracts_library/authorization`), exige orden secuencial 1-based (`milestone_index == milestones_completed + 1`), previene doble satisfacción mediante `single_own_script_input` (exactamente 1 input del propio script por transacción), liquida el tramo neto (`tranche - fee`) a `beneficiary` y la comisión (`fee = tranche * fee_bps / 10_000`) a `treasury`, y garantiza la continuidad exacta del `VaultDatum` y saldo remanente hasta el último hito.
+   - `RefundExpired`: permite al `creator` recuperar el saldo no liberado cuando el rango de validez supera `deadline`. Queda deliberadamente fuera de `pause_protocol` para que una pausa operativa nunca bloquee reembolsos vencidos.
+   - `CancelByMutualConsent`: restituye el saldo restante al `creator` con firmas conjuntas de `creator` y `beneficiary`, también exento de `pause_protocol` para preservar salidas acordadas en todo momento.
 2. **`vault_share_policy.vault_share_policy.mint`**
    - Parametrizado por `(utxo_ref: OutputReference, vault_script_hash: ByteArray)`.
    - `MintVaultShares { vault_id, amount }`: política *one-shot* que exige consumir `utxo_ref`, acuña `amount > 0` participaciones fraccionadas y verifica en la misma transacción un output hacia `vault_script_hash` con `VaultDatum` inicial válido (`released_amount == 0`, `milestones_completed == 0`, `total_amount > 0`, `milestones_total >= 1`, `0 <= fee_bps <= 1000`).
@@ -77,10 +77,15 @@ Los artefactos determinísticos para **Cardano Preprod** (`networkId = 0`) se ge
 | **`rwa_milestone_vault.rwa_milestone_vault.spend`** | `a247ad4336615fa062d4891ab2c8eddb08962041ae08ae2190ba7f09` | `87cc00b85149a148034b61ef14253980673ce4a2311f2526af5c6718` | `addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm` |
 | **`vault_share_policy.vault_share_policy.mint`** | `2f34b009092913dc2467ea1d67c72be9f4bc72e280775e968ac8d8c5` | `0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979` *(instancia live en Preprod)* | — |
 
-**Transacciones confirmadas en Cardano Preprod:**
-- **Publicación de `Settings` UTxO (`contracts-library`):** `acb515502fe5972e63c62bd704b1e3faf38f8f1e13fbefac391d74fa7865e421`
-- **Creación de bóveda + acuñación *one-shot* (`MintVaultShares`, 1,000 tADA / 4 hitos / 50 bps):** `301a851c74f33c7c688e06e8aad084957460f2aa622f3d14c171c71fb3fe2f70`
-- **Liberación de Hito 1/4 (`ReleaseMilestone` contra `Settings` UTxO live: 248.75 tADA neto + 1.25 tADA fee + 750.00 tADA remanente):** `791c18404c9ea8cb651a5dee89b11606e6f2b4c2dd6dd324be7f6387103eb939`
+### Recibo de verificación on-chain en Preprod (`mode: "on-chain"`)
+
+| Paso | Operación | Dirección / Policy ID | Tx Hash confirmado en Preprod | Resultado verificado |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | Publicación de `Settings` UTxO (`contracts-library`) | `addr_test1wqr04mu6dv5cnhnem4732nqgcujk290wxsnu5jw59x8tras7gk98d`<br>Policy: `06faef9a6b2989de79dd7d154c08c7256515ee3427ca49d4298eb1f6` | `acb515502fe5972e63c62bd704b1e3faf38f8f1e13fbefac391d74fa7865e421` | UTxO de configuración global activo con `pause_protocol = False`. |
+| **2** | `MintVaultShares` + `CreateVault` (`PUERTO-NORTE-PREPROD-01`) | Vault: `addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm`<br>Share Policy: `0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979` | `301a851c74f33c7c688e06e8aad084957460f2aa622f3d14c171c71fb3fe2f70` | Bloquea `1,000 tADA` (4 hitos, `50 bps`) y acuña `1,000` participaciones *one-shot*. |
+| **3** | `ReleaseMilestone` (Hito 1/4) contra `Settings` live | Vault: `addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm` (ref input: `Settings`) | `791c18404c9ea8cb651a5dee89b11606e6f2b4c2dd6dd324be7f6387103eb939` | `250.00 tADA` brutos → `248.75 tADA` netos a `beneficiary` + `1.25 tADA` de fee a `treasury`; `750.00 tADA` en UTxO continuador (`milestones_completed = 1`). |
+
+Para verificar las transacciones directamente en Preprod, consulta cualquiera de los hashes en `https://preprod.cardanoscan.io/transaction/<tx_hash>` o la dirección del contrato en `https://preprod.cardanoscan.io/address/addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm`.
 
 *Nota:* `vault_share_policy` es una política *one-shot* parametrizada por el `OutputReference` consumido al crear cada bóveda; el Policy ID de la tabla corresponde a la instancia de referencia generada en `scripts/preprod-deployment.json`.
 
@@ -120,3 +125,8 @@ NEXT_PUBLIC_SHARE_POLICY_ID=0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b3
 
 - **Koios (`NEXT_PUBLIC_PROVIDER=koios`):** funciona directamente contra `https://preprod.koios.rest/api/v1` sin clave obligatoria.
 - **Blockfrost (`NEXT_PUBLIC_PROVIDER=blockfrost`):** requiere asignar una clave de Preprod en `NEXT_PUBLIC_BLOCKFROST_KEY` o pegarla en el modal de configuración de proveedor en la interfaz.
+
+### Consideraciones prácticas para pruebas en Preprod
+
+- **Límite `minUTxO` (~1 ADA) en comisiones:** En `ReleaseMilestone`, si `fee > 0`, el output a `treasury` debe superar el mínimo del ledger (~1 ADA) para evitar `OutputTooSmallUTxO`. Con `50 bps` (`0.50%`), utiliza tramos de al menos **`200 tADA`** (`fee >= 1.00 tADA`, como en la demo live de `1,000 tADA` / 4 hitos → `250 tADA` por tramo → `1.25 tADA` de fee), o bien usa `fee_bps = 0` en pruebas con montos pequeños.
+- **Separación de roles:** En pruebas manuales, configura `creator`, `beneficiary` y `treasury` con claves/direcciones distintas para validar con claridad la distribución de outputs on-chain.
