@@ -1,37 +1,53 @@
 {
   "network": "preprod",
   "networkId": 0,
-  "mode": "dry-run",
+  "mode": "on-chain",
   "provider": "Koios (https://preprod.koios.rest/api/v1)",
-  "generatedAt": "2026-12-10T15:58:30.206Z",
+  "generatedAt": "2026-12-10T19:50:00.103Z",
   "settings": {
-    "policyId": "9976ddfc9f915ff74dd402edb898cb2e8bf92365740a7e98dc609cdd",
+    "policyId": "06faef9a6b2989de79dd7d154c08c7256515ee3427ca49d4298eb1f6",
     "tokenName": "73657474696e6773",
-    "address": "addr_test1wzvhdh0un7g4la6d6spwmwycevhgh7frv46q5l5cm3sfehgyhsxna",
+    "address": "addr_test1wqr04mu6dv5cnhnem4732nqgcujk290wxsnu5jw59x8tras7gk98d",
     "deployment": {
       "seedUtxo": {
-        "txHash": "4d5257415641554c5450524550524f4453454544303030303030303030303031",
+        "txHash": "e3683847eb08edda3f04ecfcba728832298343c3cdd8213a6f7fe44fe6d8d84a",
         "outputIndex": 0
       },
-      "authKeyHash": "5257415641554c54415554484b455930303030303030303030303030",
+      "authKeyHash": "45d849c9b7d295ba28f2287e9cd75c5462642c56e75f0a4221c589bf",
       "applyDelay": 0
-    }
+    },
+    "launchTxHash": "acb515502fe5972e63c62bd704b1e3faf38f8f1e13fbefac391d74fa7865e421"
   },
   "validators": {
     "rwa_milestone_vault": {
       "title": "rwa_milestone_vault.rwa_milestone_vault.spend",
       "baseScriptHash": "a247ad4336615fa062d4891ab2c8eddb08962041ae08ae2190ba7f09",
-      "parameterisedScriptHash": "51c505bad33d5967ba6711bc92776dc21ca868994ea9b4207f6c99a3",
-      "scriptAddress": "addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99"
+      "parameterisedScriptHash": "87cc00b85149a148034b61ef14253980673ce4a2311f2526af5c6718",
+      "scriptAddress": "addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm"
     },
     "vault_share_policy": {
       "title": "vault_share_policy.vault_share_policy.mint",
       "baseScriptHash": "2f34b009092913dc2467ea1d67c72be9f4bc72e280775e968ac8d8c5",
       "referenceSeedUtxo": {
-        "txHash": "4d5257415641554c545348415245534545443030303030303030303030303031",
+        "txHash": "acb515502fe5972e63c62bd704b1e3faf38f8f1e13fbefac391d74fa7865e421",
         "outputIndex": 0
       },
-      "policyId": "12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f"
+      "policyId": "d59720ff6ad4967ae79c4ba15920a02f0b11d9447ad7cdc4fc9e5061"
+    }
+  },
+  "demoTransactions": {
+    "mintAndCreateVaultTxHash": "301a851c74f33c7c688e06e8aad084957460f2aa622f3d14c171c71fb3fe2f70",
+    "liveSharePolicyId": "0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979",
+    "releaseMilestone1TxHash": "791c18404c9ea8cb651a5dee89b11606e6f2b4c2dd6dd324be7f6387103eb939",
+    "vaultParameters": {
+      "totalLovelace": "1000000000",
+      "milestonesTotal": 4,
+      "milestonesCompleted": 1,
+      "feeBps": 50,
+      "trancheReleasedLovelace": "250000000",
+      "protocolFeeLovelace": "1250000",
+      "beneficiaryNetLovelace": "248750000",
+      "remainingLockedLovelace": "750000000"
     }
   }
 }

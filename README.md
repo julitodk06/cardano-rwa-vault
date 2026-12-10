@@ -73,9 +73,14 @@ Los artefactos determinísticos para **Cardano Preprod** (`networkId = 0`) se ge
 
 | Componente | Script Hash (Base) | Script Hash (Parametrizado) / Policy ID | Script Address (Preprod) |
 | :--- | :--- | :--- | :--- |
-| **Settings (`contracts-library`)** | — | `9976ddfc9f915ff74dd402edb898cb2e8bf92365740a7e98dc609cdd` | `addr_test1wzvhdh0un7g4la6d6spwmwycevhgh7frv46q5l5cm3sfehgyhsxna` |
-| **`rwa_milestone_vault.rwa_milestone_vault.spend`** | `a247ad4336615fa062d4891ab2c8eddb08962041ae08ae2190ba7f09` | `51c505bad33d5967ba6711bc92776dc21ca868994ea9b4207f6c99a3` | `addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99` |
-| **`vault_share_policy.vault_share_policy.mint`** | `2f34b009092913dc2467ea1d67c72be9f4bc72e280775e968ac8d8c5` | `12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f` *(Policy ID de referencia)* | — |
+| **Settings (`contracts-library`)** | — | `06faef9a6b2989de79dd7d154c08c7256515ee3427ca49d4298eb1f6` | `addr_test1wqr04mu6dv5cnhnem4732nqgcujk290wxsnu5jw59x8tras7gk98d` |
+| **`rwa_milestone_vault.rwa_milestone_vault.spend`** | `a247ad4336615fa062d4891ab2c8eddb08962041ae08ae2190ba7f09` | `87cc00b85149a148034b61ef14253980673ce4a2311f2526af5c6718` | `addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm` |
+| **`vault_share_policy.vault_share_policy.mint`** | `2f34b009092913dc2467ea1d67c72be9f4bc72e280775e968ac8d8c5` | `0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979` *(instancia live en Preprod)* | — |
+
+**Transacciones confirmadas en Cardano Preprod:**
+- **Publicación de `Settings` UTxO (`contracts-library`):** `acb515502fe5972e63c62bd704b1e3faf38f8f1e13fbefac391d74fa7865e421`
+- **Creación de bóveda + acuñación *one-shot* (`MintVaultShares`, 1,000 tADA / 4 hitos / 50 bps):** `301a851c74f33c7c688e06e8aad084957460f2aa622f3d14c171c71fb3fe2f70`
+- **Liberación de Hito 1/4 (`ReleaseMilestone` contra `Settings` UTxO live: 248.75 tADA neto + 1.25 tADA fee + 750.00 tADA remanente):** `791c18404c9ea8cb651a5dee89b11606e6f2b4c2dd6dd324be7f6387103eb939`
 
 *Nota:* `vault_share_policy` es una política *one-shot* parametrizada por el `OutputReference` consumido al crear cada bóveda; el Policy ID de la tabla corresponde a la instancia de referencia generada en `scripts/preprod-deployment.json`.
 
@@ -109,8 +114,8 @@ NEXT_PUBLIC_KOIOS_TOKEN=
 NEXT_PUBLIC_NETWORK=preprod
 
 # Dirección y Policy ID de Preprod (desde scripts/preprod-deployment.json)
-NEXT_PUBLIC_VAULT_SCRIPT_ADDRESS=addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99
-NEXT_PUBLIC_SHARE_POLICY_ID=12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f
+NEXT_PUBLIC_VAULT_SCRIPT_ADDRESS=addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm
+NEXT_PUBLIC_SHARE_POLICY_ID=0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979
 ```
 
 - **Koios (`NEXT_PUBLIC_PROVIDER=koios`):** funciona directamente contra `https://preprod.koios.rest/api/v1` sin clave obligatoria.

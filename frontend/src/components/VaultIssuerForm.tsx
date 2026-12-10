@@ -204,10 +204,10 @@ export function VaultIssuerForm({ config, wallet, onCreateVault }: VaultIssuerFo
         utxoRef: `${syntheticHash}#0`,
         scriptAddress:
           config.vaultScriptAddress ||
-          "addr_test1wpgu2pd66v74jea6vugmeynhdhppe2rgn982ndpq0akfngc2lxd99",
+          "addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm",
         sharePolicyId:
           config.sharePolicyId ||
-          "12343067e97cd71b6b3aaab7f08e138fd2cd8354807012e756d3068f",
+          "0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979",
         shareAssetNameHex: vaultIdHex,
         shareSupply: sharesBigInt,
         lockedLovelace: previewDatum.totalAmount,
