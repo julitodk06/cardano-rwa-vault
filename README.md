@@ -99,7 +99,7 @@ Para verificar las transacciones directamente en Preprod, consulta cualquiera de
 cd frontend && npm install && npm run dev
 ```
 
-La aplicación queda disponible en `http://localhost:3000` apuntando a **Cardano Preprod** con soporte de wallets CIP-30 (Lace, Eternl, Nami, Vespr).
+La aplicación queda disponible en `http://localhost:3000` apuntando a **Cardano Preprod** con soporte de wallets CIP-30 (Lace, Eternl, Nami, Vespr). Incluye el panel **Auditoría y Solvencia RWA en Vivo** (lectura directa del UTxO de `Settings` y del saldo bloqueado/liberado en Preprod, con enlaces a las 3 transacciones confirmadas) y un **Verificador Local de Evidencia de Hito (`SHA-256`)** ejecutado íntegramente en el navegador vía `crypto.subtle` sin subir archivos a servidores externos.
 
 ### Configuración de proveedor (`.env.example`)
 

@@ -1,21 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { FilePlus2, Layers } from "lucide-react";
+import { FilePlus2, Layers, ShieldCheck } from "lucide-react";
 import { MetricsOverview } from "@/components/MetricsOverview";
 import { MilestoneOperations } from "@/components/MilestoneOperations";
 import { ProviderModal } from "@/components/ProviderModal";
+import { SolvencyAuditPanel } from "@/components/SolvencyAuditPanel";
 import { TopBar } from "@/components/TopBar";
 import { VaultIssuerForm } from "@/components/VaultIssuerForm";
 import { connectCip30Wallet, detectCip30Wallets } from "@/lib/cip30";
 import { calculateTranche } from "@/lib/plutus";
 import {
   clearStoredProviderConfig,
+  fetchPreprodSettingsStatus,
   fetchPreprodTip,
   fetchPreprodVaultUtxos,
   getEnvDefaultProviderConfig,
   loadStoredProviderConfig,
   saveProviderConfig,
+  type PreprodSettingsStatus,
 } from "@/lib/provider";
 import { buildReferenceVaults } from "@/lib/reference-vaults";
 import type {
@@ -28,7 +31,7 @@ import type {
   WalletSession,
 } from "@/lib/types";
 
-type ActiveTab = "operations" | "issue";
+type ActiveTab = "operations" | "audit" | "issue";
 
 export default function HomePage() {
   const [config, setConfig] = useState<ProviderConfig>(() => getEnvDefaultProviderConfig());
@@ -41,6 +44,7 @@ export default function HomePage() {
   const [liveVaults, setLiveVaults] = useState<VaultRecord[]>([]);
   const [loadingUtxos, setLoadingUtxos] = useState(false);
   const [utxoError, setUtxoError] = useState<string | null>(null);
+  const [settingsStatus, setSettingsStatus] = useState<PreprodSettingsStatus | null>(null);
 
   const [referenceVaults, setReferenceVaults] = useState<VaultRecord[]>(() =>
     buildReferenceVaults("", "")
@@ -84,11 +88,17 @@ export default function HomePage() {
     setLoadingUtxos(true);
     setUtxoError(null);
     try {
-      const utxos = await fetchPreprodVaultUtxos(activeConfig);
+      const [utxos, nextSettings] = await Promise.all([
+        fetchPreprodVaultUtxos(activeConfig),
+        fetchPreprodSettingsStatus(activeConfig),
+      ]);
       setLiveVaults(utxos);
+      setSettingsStatus(nextSettings);
     } catch (err) {
       setLiveVaults([]);
       setUtxoError(err instanceof Error ? err.message : "Error consultando UTxOs del script.");
+      const fallbackSettings = await fetchPreprodSettingsStatus(activeConfig);
+      setSettingsStatus(fallbackSettings);
     } finally {
       setLoadingUtxos(false);
     }
@@ -225,6 +235,19 @@ export default function HomePage() {
 
           <button
             type="button"
+            onClick={() => setActiveTab("audit")}
+            className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
+              activeTab === "audit"
+                ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                : "border border-transparent text-slate-400 hover:bg-[#0F1623] hover:text-slate-200"
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Auditoría y Solvencia Live
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("issue")}
             className={`flex items-center gap-2 rounded-md px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
               activeTab === "issue"
@@ -237,7 +260,7 @@ export default function HomePage() {
           </button>
         </div>
 
-        {/* Module 2 & Module 3 */}
+        {/* Module 2, Module 3 & Live Audit Panel */}
         {activeTab === "operations" ? (
           <MilestoneOperations
             vaults={displayedVaults}
@@ -246,6 +269,14 @@ export default function HomePage() {
             wallet={wallet}
             onRefreshUtxos={() => syncPreprod(config)}
             onExecuteAction={handleExecuteAction}
+          />
+        ) : activeTab === "audit" ? (
+          <SolvencyAuditPanel
+            config={config}
+            liveVaults={liveVaults}
+            settingsStatus={settingsStatus}
+            loadingAudit={loadingUtxos || loadingTip}
+            onRefreshAudit={() => syncPreprod(config)}
           />
         ) : (
           <VaultIssuerForm

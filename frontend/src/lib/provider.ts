@@ -10,6 +10,26 @@ export const DEFAULT_PREPROD_VAULT_SCRIPT_ADDRESS =
   "addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm";
 export const DEFAULT_PREPROD_SHARE_POLICY_ID =
   "0eb46efd4d4d38f007c22ba0569ae8d05f4f8cb4b989c0f577b30979";
+export const DEFAULT_PREPROD_SETTINGS_ADDRESS =
+  "addr_test1wqr04mu6dv5cnhnem4732nqgcujk290wxsnu5jw59x8tras7gk98d";
+export const DEFAULT_PREPROD_SETTINGS_POLICY_ID =
+  "06faef9a6b2989de79dd7d154c08c7256515ee3427ca49d4298eb1f6";
+
+export const PREPROD_VERIFIED_TXS = {
+  settingsLaunch: "acb515502fe5972e63c62bd704b1e3faf38f8f1e13fbefac391d74fa7865e421",
+  mintAndCreateVault: "301a851c74f33c7c688e06e8aad084957460f2aa622f3d14c171c71fb3fe2f70",
+  releaseMilestone1: "791c18404c9ea8cb651a5dee89b11606e6f2b4c2dd6dd324be7f6387103eb939",
+} as const;
+
+export interface PreprodSettingsStatus {
+  source: "live" | "fallback";
+  paused: boolean;
+  utxoRef: string;
+  settingsAddress: string;
+  settingsPolicyId: string;
+  fetchedAt: number;
+  error?: string;
+}
 
 export function getEnvDefaultProviderConfig(): ProviderConfig {
   const rawProvider = (process.env.NEXT_PUBLIC_PROVIDER ?? "koios").toLowerCase();
@@ -243,4 +263,101 @@ export async function fetchPreprodVaultUtxos(config: ProviderConfig): Promise<Va
   }
 
   return records;
+}
+
+function decodeSettingsPausedFromJson(raw: unknown): boolean | null {
+  if (!raw || typeof raw !== "object") return null;
+  const outer = raw as { constructor?: unknown; fields?: unknown };
+  if (outer.constructor !== 0 || !Array.isArray(outer.fields) || outer.fields.length < 1) {
+    return null;
+  }
+  const current = outer.fields[0] as { constructor?: unknown; fields?: unknown } | undefined;
+  if (!current || current.constructor !== 0 || !Array.isArray(current.fields) || current.fields.length < 1) {
+    return null;
+  }
+  const flag = current.fields[0] as { constructor?: unknown } | undefined;
+  if (flag?.constructor === 0) return false;
+  if (flag?.constructor === 1) return true;
+  return null;
+}
+
+/**
+ * Queries the contracts-library Settings UTxO on Cardano Preprod to read `pause_protocol`.
+ * Returns a resilient fallback snapshot if the network provider is temporarily unreachable.
+ */
+export async function fetchPreprodSettingsStatus(
+  config: ProviderConfig,
+  settingsAddress = DEFAULT_PREPROD_SETTINGS_ADDRESS,
+  settingsPolicyId = DEFAULT_PREPROD_SETTINGS_POLICY_ID
+): Promise<PreprodSettingsStatus> {
+  const fallback = (error?: string): PreprodSettingsStatus => ({
+    source: "fallback",
+    paused: false,
+    utxoRef: `${PREPROD_VERIFIED_TXS.settingsLaunch}#0`,
+    settingsAddress,
+    settingsPolicyId,
+    fetchedAt: Date.now(),
+    error,
+  });
+
+  try {
+    if (config.provider === "blockfrost") {
+      if (!config.blockfrostKey.trim()) {
+        return fallback("Blockfrost API key no configurada; mostrando último estado verificado.");
+      }
+      const headers = { project_id: config.blockfrostKey.trim() };
+      const res = await fetch(`${BLOCKFROST_PREPROD_BASE}/addresses/${settingsAddress}/utxos`, {
+        headers,
+        cache: "no-store",
+      });
+      if (!res.ok) return fallback(`Blockfrost Settings error (${res.status})`);
+      const utxos = (await res.json()) as BlockfrostUtxo[];
+      const target = utxos.find((u) =>
+        u.amount.some((a) => a.unit.toLowerCase().startsWith(settingsPolicyId.toLowerCase()))
+      );
+      if (!target?.data_hash) return fallback("UTxO de Settings sin datum indexado.");
+      const datumRes = await fetch(`${BLOCKFROST_PREPROD_BASE}/scripts/datum/${target.data_hash}`, {
+        headers,
+        cache: "no-store",
+      });
+      if (!datumRes.ok) return fallback(`Blockfrost datum error (${datumRes.status})`);
+      const payload = (await datumRes.json()) as { json_value?: unknown };
+      const paused = decodeSettingsPausedFromJson(payload.json_value);
+      if (paused === null) return fallback("Formato de Settings datum no reconocido.");
+      return {
+        source: "live",
+        paused,
+        utxoRef: `${target.tx_hash}#${target.output_index}`,
+        settingsAddress,
+        settingsPolicyId,
+        fetchedAt: Date.now(),
+      };
+    }
+
+    const res = await fetch(`${KOIOS_PREPROD_BASE}/address_utxos`, {
+      method: "POST",
+      headers: buildKoiosHeaders(config.koiosToken),
+      body: JSON.stringify({ _addresses: [settingsAddress], _extended: true }),
+      cache: "no-store",
+    });
+    if (!res.ok) return fallback(`Koios Settings error (${res.status})`);
+    const utxos = (await res.json()) as KoiosUtxo[];
+    const target = utxos.find((u) =>
+      u.asset_list?.some((a) => a.policy_id.toLowerCase() === settingsPolicyId.toLowerCase())
+    );
+    const paused = decodeSettingsPausedFromJson(target?.inline_datum?.value);
+    if (!target || paused === null) {
+      return fallback("UTxO de Settings no disponible temporalmente en Koios.");
+    }
+    return {
+      source: "live",
+      paused,
+      utxoRef: `${target.tx_hash}#${target.tx_index}`,
+      settingsAddress,
+      settingsPolicyId,
+      fetchedAt: Date.now(),
+    };
+  } catch (err) {
+    return fallback(err instanceof Error ? err.message : "Error de red al consultar Settings.");
+  }
 }

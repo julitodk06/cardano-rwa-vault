@@ -96,7 +96,7 @@ El protocolo opera en estado **`mode: "on-chain"`** sobre **Cardano Preprod** co
 | 3 | `ReleaseMilestone` Hito 1/4 (ref input: `Settings`) | Vault: `addr_test1wzrucq9c29y6zjqrfds779p98xqxw08y5gc37ffx4awxwxqt425fm` | `791c18404c9ea8cb651a5dee89b11606e6f2b4c2dd6dd324be7f6387103eb939` | `250.00 tADA` → `248.75` neto + `1.25` fee; `750.00 tADA` continuador (`1/4`) |
 
 - **Parámetros operativos en pruebas Preprod:** Para cumplir `minUTxO` (~1 ADA) en el output de comisión a `treasury` con `50 bps`, cada tramo debe ser `>= 200 tADA` (o `fee_bps = 0` en pruebas con montos bajos), manteniendo `creator`, `beneficiary` y `treasury` en claves separadas.
-- **Arranque local del frontend en Preprod:** `cd frontend && npm install && npm run dev` (Koios Preprod sin API key o Blockfrost en runtime + CIP-30).
+- **Arranque local del frontend en Preprod:** `cd frontend && npm install && npm run dev` (Koios Preprod sin API key o Blockfrost en runtime + CIP-30; incluye panel **Auditoría y Solvencia RWA en Vivo** y verificador local `SHA-256` de actas de avance en cliente mediante `crypto.subtle`).
 
 ---
 
